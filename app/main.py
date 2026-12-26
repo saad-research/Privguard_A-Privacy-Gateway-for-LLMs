@@ -100,7 +100,6 @@ def get_stats():
 
 
 # --- NEW V2 ENDPOINT: DOCUMENT SCANNER ---
-# This is the "Killer Feature" for TII/Government usage
 
 @app.post("/upload_scan")
 async def upload_scan(
@@ -108,9 +107,9 @@ async def upload_scan(
     policy_mode: str = Form("REDACT_CLOUD")
 ):
     """
-    PrivGuard v2: The Sovereign Document Scanner (Sovereign Mode)
+    PrivGuard v2: experimental document scanner (not sovereign: the file is sent to Gemini for OCR)
     1. Receives a raw PDF/Image (Messy, scanned).
-    2. Uses Gemini 1.5 Flash to 'see' the text (OCR).
+    2. Uses Gemini 2.5 Flash-Lite to 'see' the text (OCR).
     3. Uses Alpine Privacy API to detect & redact PII contextually.
     4. Returns safe, clean text.
     """
