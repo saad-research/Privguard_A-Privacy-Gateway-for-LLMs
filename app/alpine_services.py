@@ -95,9 +95,9 @@ class PrivGuardGateway:
         # 1. Detect
         scan_result = self.detect_pii(prompt)
         
-        # Fail Open Logic: If scanner breaks, we default to ALLOW (or BLOCK depending on risk)
+        # Fail closed: if the scanner errors, nothing is forwarded.
         if "error" in scan_result:
-            return {"action": "FAIL_OPEN", "reason": f"Scanner error{scan_result['error']}", "payload": prompt}
+            return {"action": "BLOCK", "reason": f"Scanner error: {scan_result['error']}", "payload": ""}
 
         pii_found = scan_result.get("private_phrases", [])
         has_pii = len(pii_found) > 0
