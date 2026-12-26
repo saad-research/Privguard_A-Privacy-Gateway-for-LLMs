@@ -200,9 +200,8 @@ On Windows, `run_privguard.bat` starts both. Optional keys in `.env`: `AZURE_CON
 
 - Detection is regex rules plus Presidio/spaCy NER. Paraphrased, encoded, split or translated sensitive content can pass undetected, and is then treated as low risk.
 - The red-team set checks that the rules fire as designed. It is not an evaluation against an attacker who adapts to the rules.
-- The experimental document scanner (`/upload_scan`) sends the uploaded file to Google Gemini for OCR, and the extracted text to an external PII API, before any local check. It is not suitable for sensitive documents. Without `ALPINE_API_KEY` it returns fixed sample output.
+- The experimental document scanner (`/upload_scan`) sends the uploaded file to Google Gemini for OCR, then sends the extracted text to Alpine (documentprivacy.com, built on DP-Fusion) for contextual PII detection, before any local check. It is not suitable for sensitive documents, has not been evaluated, and without `ALPINE_API_KEY` returns fixed sample output.
 - No false-positive or latency measurements yet.
-- The document scanner uses Alpine (documentprivacy.com, built on DP-Fusion) for contextual PII detection. It was added as an experimental integration and has not been evaluated.
 
 ---
 
