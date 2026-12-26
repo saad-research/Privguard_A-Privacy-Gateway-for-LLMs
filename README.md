@@ -4,11 +4,11 @@
 
 **PrivGuard is a privacy and security gateway for Large Language Models (LLMs).**
 
+*Two-person project by Mohammed Saad Shareef and Syed Ahsan Ahmed (Dec 2025 – Mar 2026). Working MVP; not under active development.*
+
 It prevents sensitive university, research, and enterprise data from being exposed to public AI models by acting as a **middleware proxy** between users and external LLM APIs (e.g., OpenAI, Azure OpenAI).
 
 PrivGuard inspects prompts in real time, detects sensitive content, applies role-based security policies, and enforces appropriate actions before any data reaches an external model.
-
-In essence, **PrivGuard functions as a firewall for the LLM era**.
 
 ---
 
@@ -90,7 +90,7 @@ PrivGuard dynamically routes requests based on risk level and policy:
 | PII (email, phone)                | Researcher | Redact      | Cloud LLM        |
 | Low-risk content                  | Any        | Allow       | Cloud LLM        |
 
-This ensures sensitive data never leaves institutional boundaries.
+Content the detectors classify as sensitive is blocked, redacted or kept local. Content they miss is forwarded (see Limitations).
 
 ---
 
@@ -177,6 +177,32 @@ Processed locally. No data sent to cloud LLM.
 * Custom Regex Engine — Domain-specific pattern detection
 * Python Policy Engine — Role-based access and routing decisions
 * Azure AI Content Safety — Upstream safety moderation
+* Next.js + TypeScript — security dashboard
+* Google Gemini (gemini-2.5-flash-lite) — OCR for the experimental document scanner
+
+---
+
+## Quick start
+
+```bash
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt   # includes the spaCy en_core_web_md model
+uvicorn app.main:app --reload     # API on :8000, docs at /docs
+streamlit run frontend/app.py     # dashboard on :8501, in a second terminal
+```
+
+On Windows, `run_privguard.bat` starts both. Optional keys in `.env`: `AZURE_CONTENT_SAFETY_ENDPOINT`, `AZURE_CONTENT_SAFETY_KEY` (content safety), `GEMINI_API_KEY` (document OCR), `ALPINE_API_KEY` (external PII API).
+
+---
+
+## Limitations
+
+- Detection is regex rules plus Presidio/spaCy NER. Paraphrased, encoded, split or translated sensitive content can pass undetected, and is then treated as low risk.
+- The red-team set checks that the rules fire as designed. It is not an evaluation against an attacker who adapts to the rules.
+- The experimental document scanner (`/upload_scan`) sends the uploaded file to Google Gemini for OCR, and the extracted text to an external PII API, before any local check. It is not suitable for sensitive documents. Without `ALPINE_API_KEY` it returns fixed sample output.
+- No false-positive or latency measurements yet.
+- The document scanner uses Alpine (documentprivacy.com, built on DP-Fusion) for contextual PII detection. It was added as an experimental integration and has not been evaluated.
 
 ---
 
@@ -192,8 +218,8 @@ Processed locally. No data sent to cloud LLM.
 
 * Tamper-evident audit logs (hash chaining)
 * Security dashboard (risk trends, attack visibility)
-* Streamlit demo UI (live inspection, enforcement outcomes)
-* Automated Red-Team Attack Suite (`attacks.csv`)
+* Streamlit demo UI (frontend/) and Next.js dashboard (frontend-next/)
+* Red-team test set: 20 hand-written attack prompts with expected actions (`Security/attacks.csv`)
 
 ### Phase 3 — Enterprise Expansion (Planned)
 
@@ -206,7 +232,7 @@ Processed locally. No data sent to cloud LLM.
 
 ## Project Roles
 
-### Dev Lead
+### Dev Lead - Mohammed Saad Shareef
 
 * Gateway architecture and API orchestration
 * Hybrid routing engine (Cloud → Safe Mode → Local LLM)
@@ -216,7 +242,7 @@ Processed locally. No data sent to cloud LLM.
 * Data sovereignty execution model (routing guarantees)
 * System reliability, testing, and behavior validation
 
-### Security Lead
+### Security Lead - Syed Ahsan Ahmed
 
 * Threat modeling and attack surface analysis
 * Sensitive data taxonomy and detection rules (`patterns.json`)
