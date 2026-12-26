@@ -38,7 +38,7 @@ alpine_gateway = PrivGuardGateway(api_key=alpine_api_key)
 def index():
     return {
         "service": "PrivGuard Core Gateway", 
-        "version": "v2 (Sovereign)", 
+        "version": "v2", 
         "modules": ["Azure Content Safety", "Gemini OCR", "Alpine Privacy"]
     }
 
