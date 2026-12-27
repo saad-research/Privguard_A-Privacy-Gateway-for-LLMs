@@ -147,7 +147,7 @@ Output:
 Contact me at [REDACTED:EMAIL]
 ```
 
-The sanitized prompt is forwarded to Azure OpenAI.
+In this MVP the LLM call is stubbed: the gateway returns its decision and the sanitized prompt.
 
 ---
 
@@ -202,6 +202,7 @@ On Windows, `run_privguard.bat` starts both. Optional keys in `.env`: `AZURE_CON
 - The red-team set checks that the rules fire as designed. It is not an evaluation against an attacker who adapts to the rules.
 - The experimental document scanner (`/upload_scan`) sends the uploaded file to Google Gemini for OCR, then sends the extracted text to Alpine (documentprivacy.com, built on DP-Fusion) for contextual PII detection, before any local check. It is not suitable for sensitive documents, has not been evaluated, and without `ALPINE_API_KEY` returns fixed sample output.
 - No false-positive or latency measurements yet.
+- LLM calls are stubbed; no request is actually sent to a provider. Common secret formats such as AWS access keys are not yet detected.
 
 ---
 
